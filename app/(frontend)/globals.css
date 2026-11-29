@@ -3101,3 +3101,352 @@ textarea:focus-visible {
     font-size: clamp(2.6rem, 5vw, 5rem);
   }
 }
+
+/* =====================================================================
+   Design refresh: rounded corners, softer cards, clearer buttons,
+   and phone comfort. Kept as the last layer so it wins over older rules.
+   ===================================================================== */
+:root {
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --card-shadow: 0 1px 2px rgba(23, 21, 18, 0.05), 0 10px 30px rgba(13, 63, 50, 0.08);
+  --card-shadow-hover: 0 2px 4px rgba(23, 21, 18, 0.06), 0 22px 48px rgba(13, 63, 50, 0.16);
+}
+
+/* ---------- Buttons ---------- */
+.button, button, .contact-link { border-radius: 999px; }
+.button { gap: 8px; padding-inline: 26px; letter-spacing: 0.01em; }
+.button.primary { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16); }
+.button:hover, button:hover { transform: translateY(-2px); }
+.button:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.mobile-nav > summary, .site-header button { border-radius: var(--radius-sm); }
+
+/* ---------- Article & dish cards ---------- */
+.article-card, .dish-card, .index-card {
+  border: 0; border-radius: var(--radius-lg); background: var(--paper);
+  box-shadow: var(--card-shadow); overflow: hidden;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.article-card:hover, .dish-card:hover, .index-card:hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); }
+.article-card img, .dish-card img, .index-card img { border: 0; border-radius: 0; }
+.article-card div, .dish-card div, .index-card div { padding: 20px 22px 24px; }
+.article-card .meta, .dish-card .meta { display: inline-block; margin-bottom: 8px; }
+.magazine-grid .article-card:nth-child(3n + 3), .magazine-grid .dish-card:nth-child(3n + 3) { padding-top: 0; margin-top: 64px; }
+/* Numbered reading list keeps its light index style, with rounded thumbnails. */
+.culture-list .article-card { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+.culture-list .article-card:hover { transform: none; box-shadow: none; }
+.culture-list .article-card img { border-radius: var(--radius-sm); }
+.culture-list .article-card div { padding: 0; }
+
+/* ---------- CMS page cards & sections ---------- */
+.managed-card { border: 0; border-radius: var(--radius-lg); box-shadow: var(--card-shadow); transition: transform 220ms ease, box-shadow 220ms ease; }
+a.managed-card:hover, .managed-card:has(a):hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); }
+.managed-split-image, .split-section img, .magazine-transition img { border-radius: var(--radius-lg); }
+.pillar-band article { border-right: 0; border-radius: var(--radius-lg); background: var(--paper); box-shadow: var(--card-shadow); }
+.pillar-band { gap: clamp(14px, 2vw, 24px); }
+
+/* ---------- Image blocks ---------- */
+.article-hero img, .article-inline-image img, .dish-layout img, .dish-detail img { border-radius: var(--radius-lg); }
+.story-row img { border-radius: var(--radius-sm); }
+.masonry figure { border-radius: var(--radius-md); }
+.activity-mosaic article, .news-list article { border-radius: var(--radius-lg); }
+.gallery-preview img, .activities-strip img, .feature-grid img, .timeline img, .president-layout img, .signature img { border-radius: var(--radius-md); }
+.partners-band img { border-radius: var(--radius-md); }
+.timeline article { border-right: 0; border-radius: var(--radius-md); background: rgba(255, 250, 241, 0.6); }
+.pull-quote, .article-pull { border-radius: var(--radius-lg); }
+
+/* ---------- Library & reports ---------- */
+.book-card { border: 0; border-radius: var(--radius-lg); box-shadow: var(--card-shadow); }
+.book-cover { border-radius: var(--radius-sm); }
+.cms-report-grid > * { border-radius: var(--radius-lg); overflow: hidden; }
+
+/* ---------- Forms ---------- */
+.contact-band input, .contact-band textarea {
+  border: 1px solid rgba(13, 63, 50, 0.22); border-radius: var(--radius-sm);
+  padding: 12px 14px; background: rgba(255, 250, 241, 0.7);
+}
+.contact-band input:focus, .contact-band textarea:focus { border-color: var(--green); background: var(--paper); box-shadow: 0 0 0 3px rgba(13, 63, 50, 0.12); }
+
+/* ---------- Long words and links never push the page sideways ---------- */
+.article-body a, .source-prose a, .source-note a, .article-body p, .source-prose p { overflow-wrap: anywhere; }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 900px) {
+  .pillar-band { padding-inline: 18px; }
+  .magazine-grid .article-card:nth-child(3n + 3), .magazine-grid .dish-card:nth-child(3n + 3) { margin-top: 0; }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 560px) {
+  :root { --radius-lg: 18px; --radius-md: 14px; }
+  body { font-size: 16px; line-height: 1.6; }
+  .hero-actions { gap: 12px; }
+  .hero-actions .button, .split-copy .button, .managed-card .button, .contact-band .button, .contact-band button { width: 100%; }
+  .button { min-height: 50px; }
+  .article-card img, .dish-card img, .index-card img, .managed-card > img { height: 210px; }
+  .article-card.large img, .dish-card.large img { height: 280px; }
+  .article-card div, .dish-card div, .index-card div { padding: 16px 18px 20px; }
+  .article-card h3, .dish-card h3, .index-card h2 { font-size: 1.6rem; }
+  .managed-card-grid { gap: 18px; }
+  .managed-card-copy { padding: 20px; }
+  .managed-card h3 { font-size: 24px; margin-bottom: 12px; }
+  .managed-split-image { height: 260px; }
+  .article-hero img { height: 260px; }
+  .article-inline-image { width: calc(100vw - 32px); }
+  .activity-mosaic article, .activity-mosaic article:first-child { min-height: 320px; }
+  .news-list article { min-height: 360px; }
+  .book-card { padding: 16px; }
+  .footer a, .footer-column a { display: inline-block; padding-block: 6px; }
+  .story-row img { width: 104px; height: 84px; }
+}
+
+/* =====================================================================
+   Premium clean theme: light canvas, white rounded panels, modern
+   sans-serif headings, pill labels, inset rounded hero and images.
+   Last layer of the stylesheet so it takes precedence.
+   ===================================================================== */
+:root {
+  --canvas: #eef0ea;
+  --panel: #ffffff;
+  --soft: #f4f6f1;
+  --mint: #e6f2ea;
+  --serif: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --panel-radius: 32px;
+  --gutter: 16px;
+}
+body { background: var(--canvas); color: #1b1f1c; }
+body::before { display: none; }
+
+/* ---------- Headings: modern, tight, confident ---------- */
+h1, h2, h3, .brand strong { font-family: var(--sans); letter-spacing: -0.035em; font-weight: 650; }
+.hero-content h1, .interior-hero h1 { font-size: clamp(2.6rem, 5.6vw, 5.2rem); line-height: 1.02; font-weight: 700; }
+.article-hero h1, .dish-detail h1 { font-size: clamp(2.2rem, 4.4vw, 4rem); line-height: 1.05; font-weight: 700; color: #14302a; }
+.split-copy h2, .section-intro h2, .managed-heading, .managed-section-title h2, .editorial-section h2, .contact-band h2, .partners-band h2 {
+  font-size: clamp(1.9rem, 3.4vw, 3rem); line-height: 1.08; font-weight: 650; color: #14302a;
+}
+.article-card h3, .dish-card h3, .index-card h2, .managed-card h3 { font-size: clamp(1.2rem, 1.6vw, 1.45rem); line-height: 1.25; letter-spacing: -0.02em; font-weight: 650; color: #14302a; }
+.culture-list .article-card h3 { font-size: clamp(1.05rem, 1.3vw, 1.25rem); }
+.pillar-band span { font-family: var(--sans); font-weight: 700; font-size: 3.2rem; }
+
+/* ---------- Labels as soft pills with a dot ---------- */
+
+/* ---------- Header: white glass bar ---------- */
+.site-header {
+  background: rgba(255, 255, 255, 0.86); color: #1b1f1c;
+  border-bottom: 1px solid rgba(20, 48, 42, 0.07); backdrop-filter: saturate(1.4) blur(16px);
+  min-height: 74px;
+}
+.brand img { width: 50px; height: 50px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(20, 48, 42, 0.08); }
+.brand strong { color: #14302a; }
+.brand small { color: #6b7069; }
+.nav-item > a { color: #2b302c; font-weight: 600; letter-spacing: 0; padding: 8px 12px; border-radius: 999px; transition: background 150ms ease, color 150ms ease; }
+.nav-item > a:hover { color: var(--green); background: var(--soft); }
+.nav-item > a::after { display: none; }
+.contact-link { background: var(--green); color: #fff; border: 0; border-radius: 999px; padding: 11px 20px; font-weight: 650; }
+.contact-link:hover { background: #14302a; color: #fff; }
+.desktop-nav .nav-item > a[href^="/contact"] { background: var(--green); color: #fff; padding: 10px 20px; }
+.desktop-nav .nav-item > a[href^="/contact"]:hover { background: #14302a; color: #fff; }
+.mobile-nav > summary { color: #14302a; border-color: rgba(20, 48, 42, 0.18); background: #fff; }
+.mobile-nav > summary span { background: #14302a !important; }
+
+/* ---------- Heroes: inset rounded cards ---------- */
+.home-hero, .interior-hero, .magazine-transition {
+  margin: var(--gutter); border-radius: var(--panel-radius); overflow: hidden; isolation: isolate;
+}
+.home-hero { min-height: min(calc(100vh - 74px - 2 * var(--gutter)), 760px); }
+.hero-actions .button { border-radius: 999px; }
+
+/* ---------- Content sections: white rounded panels on the canvas ---------- */
+main > section:not(.home-hero):not(.interior-hero):not(.magazine-transition):not(.breadcrumb-band) {
+  width: min(1320px, calc(100% - 2 * var(--gutter))); max-width: none;
+  margin: var(--gutter) auto; padding-inline: clamp(20px, 4vw, 64px);
+  background: var(--panel); border-radius: var(--panel-radius);
+  box-shadow: 0 1px 2px rgba(20, 48, 42, 0.04);
+}
+.breadcrumb-band { width: min(1320px, calc(100% - 2 * var(--gutter))); margin: 0 auto; background: transparent; }
+
+/* ---------- Cards on white panels: soft grey surfaces, inset images ---------- */
+.article-card, .dish-card, .index-card, .managed-card, .book-card {
+  background: var(--soft); border: 1px solid rgba(20, 48, 42, 0.06); box-shadow: none; border-radius: 24px;
+}
+.article-card:hover, .dish-card:hover, .index-card:hover, a.managed-card:hover, .managed-card:has(a):hover, .book-card:hover {
+  background: #fff; box-shadow: 0 18px 40px rgba(20, 48, 42, 0.12); transform: translateY(-4px);
+}
+.article-card img, .dish-card img, .index-card img, .managed-card > img {
+  width: calc(100% - 16px); margin: 8px 8px 0; border-radius: 18px;
+}
+.article-card div, .dish-card div, .index-card div { padding: 16px 20px 22px; }
+.managed-card-copy { padding: 18px 22px 24px; }
+.culture-list .article-card { background: transparent; border: 0; }
+.culture-list .article-card:hover { background: transparent; box-shadow: none; transform: none; }
+.culture-list .article-card img { width: 100%; margin: 0; }
+.pillar-band article { background: var(--mint); box-shadow: none; }
+.text-link { color: var(--green); font-weight: 650; }
+
+/* ---------- Buttons on light panels ---------- */
+.button { border-radius: 999px; font-weight: 650; }
+.button.outline, .managed-card .button:not(.primary):not(.secondary), .editorial-section .button:not(.primary):not(.secondary) {
+  background: var(--green); border-color: var(--green); color: #fff;
+}
+.button.outline:hover { background: #14302a; border-color: #14302a; color: #fff; }
+
+/* ---------- Footer: rounded dark panel ---------- */
+.footer { width: min(1320px, calc(100% - 2 * var(--gutter))); margin: var(--gutter) auto; border-radius: var(--panel-radius); background: #0f2f27; color: #f3efe4; overflow: hidden; }
+.footer-main, .footer-bottom { background: transparent; }
+
+/* ---------- Phone ---------- */
+@media (max-width: 700px) {
+  :root { --gutter: 10px; --panel-radius: 24px; }
+  .site-header { min-height: 66px; padding-inline: 14px; }
+  .brand img { width: 44px; height: 44px; }
+  main > section:not(.home-hero):not(.interior-hero):not(.magazine-transition):not(.breadcrumb-band) { padding-inline: 18px; padding-block: 44px; }
+  .home-hero { min-height: calc(100svh - 66px - 2 * var(--gutter)); }
+  .hero-content h1, .interior-hero h1 { font-size: clamp(2.2rem, 10vw, 3rem); }
+  .article-hero h1, .dish-detail h1 { font-size: clamp(1.9rem, 8.4vw, 2.6rem); }
+  .split-copy h2, .section-intro h2, .managed-heading, .managed-section-title h2, .editorial-section h2, .contact-band h2, .partners-band h2 { font-size: clamp(1.6rem, 7vw, 2.1rem); }
+  .managed-cards-section, .managed-gallery-section, .managed-section-title { padding-inline: 18px; }
+}
+
+/* Section intros: label sits above the title (cleaner than a side column). */
+.section-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 820px; margin-bottom: clamp(28px, 4vw, 44px); }
+.section-intro h2, .section-intro p:not(.kicker) { margin: 0; }
+.section-intro p:not(.kicker) { color: #5d635e; }
+.section-intro.center { align-items: center; text-align: center; margin-inline: auto; }
+
+/* Phone heroes: photo on top, text below, so faces stay visible. */
+@media (max-width: 700px) {
+  .home-hero { display: flex; flex-direction: column; align-items: stretch; min-height: 0; background: #0f2f27; }
+  .home-hero .hero-slide { position: relative; inset: auto; width: 100%; height: clamp(250px, 68vw, 330px); flex: none; }
+  .home-hero .hero-slide img { position: absolute; inset: 0; object-position: center 22%; animation: none; transform: none; }
+  .home-hero .hero-slide::after { background: linear-gradient(0deg, #0f2f27 0%, rgba(15, 47, 39, 0) 38%); }
+  .home-hero .hero-content { position: relative; width: auto; max-width: none; margin: 0; padding: 0 20px 26px; transform: none; }
+  .home-hero .hero-content > p:not(.kicker) { border-left: 0; padding-left: 0; }
+  .home-hero .hero-rail, .home-hero .hero-edition { display: none; }
+
+  .interior-hero { display: flex; flex-direction: column; min-height: 0; padding: 0; background: #0f2f27; }
+  .interior-hero > img { position: relative; inset: auto; width: 100%; height: clamp(220px, 60vw, 300px); object-fit: cover; object-position: center 25%; }
+  .interior-hero::after, .interior-hero .interior-mark { display: none; }
+  .interior-hero > div { position: relative; width: auto; max-width: none; margin: 0; padding: 22px 20px 26px; }
+}
+
+/* =====================================================================
+   Reading layout: one centered column for articles and long texts.
+   ===================================================================== */
+.article-hero { display: flex !important; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding-top: clamp(36px, 6vw, 72px) !important; padding-bottom: clamp(20px, 3vw, 32px); }
+.article-hero > * { grid-column: auto !important; max-width: 860px; margin: 0; }
+.article-hero h1 { max-width: 900px; text-wrap: balance; }
+.article-hero > p:not(.kicker) { max-width: 680px !important; color: #5d635e; font-size: clamp(1.02rem, 1.4vw, 1.2rem); line-height: 1.6; }
+.article-hero .breadcrumbs { max-width: 100%; justify-content: center; font-size: 0.82rem; }
+.article-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; color: #5d635e; font-size: 0.88rem; font-weight: 600; }
+.article-hero .article-meta { align-self: center; justify-self: center; text-align: center; width: auto; margin: 0 !important; }
+.article-meta span { color: inherit; }
+.article-meta span + span::before { content: "·"; margin-right: 14px; color: #a3a8a1; }
+.article-hero figure { width: 100%; max-width: 1100px; margin-top: 14px !important; }
+.article-hero figure::before { display: none; }
+.article-hero img { width: 100%; height: clamp(240px, 46vw, 560px) !important; object-fit: cover; border-radius: 24px; }
+.article-hero figcaption { text-align: center; font-size: 0.72rem; }
+
+/* Body text: readable measure, calm rhythm. */
+.article-body .payload-richtext, .article-body > p, .source-prose { max-width: 720px; margin-inline: auto; }
+.article-body .payload-richtext, .source-prose { color: #2b302c; }
+.article-body p, .source-prose p { font-size: clamp(1rem, 1.2vw, 1.09rem); line-height: 1.8; margin: 0 0 1.15em; color: #2b302c; }
+.article-body h2, .source-prose h2 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); line-height: 1.2; margin: 1.8em 0 0.6em; color: #14302a; }
+.article-body h3, .source-prose h3 { font-size: clamp(1.2rem, 1.7vw, 1.45rem); line-height: 1.25; margin: 1.5em 0 0.5em; color: #14302a; }
+.article-body ul, .article-body ol, .source-prose ul, .source-prose ol { margin: 0 0 1.2em; padding-left: 1.3em; line-height: 1.75; }
+.article-body li, .source-prose li { margin: 0.3em 0; }
+.article-body li::marker, .source-prose li::marker { color: var(--green); }
+.article-body blockquote, .source-prose blockquote { margin: 1.6em 0; padding: 18px 22px; border-left: 4px solid var(--green); border-radius: 0 16px 16px 0; background: var(--soft); font-size: 1.1rem; }
+.article-body img, .source-prose img { border-radius: 18px; margin: 1.4em auto; }
+.article-body a, .source-prose a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+.source-line { max-width: 720px; margin: 28px auto 0; padding-top: 16px; border-top: 1px solid rgba(20, 48, 42, 0.1); font-size: 0.85rem; color: #6b7069; }
+.source-line::first-letter { font-size: inherit; float: none; }
+.article-body .payload-richtext > p:first-child::first-letter { font-family: var(--sans); font-weight: 700; color: var(--green); }
+
+/* Previous / next article: two tidy cards. */
+.article-nav { gap: 16px; }
+.article-nav a { border-radius: 20px; background: var(--soft); padding: 22px 24px; }
+.article-nav strong { font-size: clamp(1.1rem, 1.6vw, 1.4rem); letter-spacing: -0.02em; }
+
+@media (max-width: 700px) {
+  .article-hero { text-align: left; align-items: flex-start; }
+  .article-hero .breadcrumbs, .article-meta { justify-content: flex-start; }
+  .article-hero .article-meta { align-self: flex-start; text-align: left; }
+  .article-hero img { height: 240px !important; border-radius: 18px; }
+  .article-body p, .source-prose p { font-size: 1rem; line-height: 1.75; }
+}
+
+/* =====================================================================
+   Signature layer: Manrope text,
+   warm premium cards, card-like buttons, green-to-black footer.
+   ===================================================================== */
+:root {
+  --sans: var(--font-text), "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --canvas: #f1eee6;
+  --panel: #fffdf9;
+  --soft: #f7f4ec;
+  --hairline: rgba(70, 58, 30, 0.12);
+  --gold-ink: #9a7838;
+  --btn-radius: 14px;
+}
+body { font-family: var(--sans); }
+h1, h2, h3, .brand strong { font-family: var(--sans); font-weight: 700; letter-spacing: -0.03em; }
+
+
+/* Section headings centered under their label. */
+.section-intro, .managed-section-title, .managed-heading { align-items: center; text-align: center; margin-inline: auto; }
+.section-intro { max-width: 760px; }
+.managed-section-title { display: flex; flex-direction: column; align-items: center; }
+.section-intro p:not(.kicker), .managed-section-title p:not(.kicker) { max-width: 620px; margin-inline: auto; }
+
+/* Small category tags on cards: refined small caps, no background. */
+.meta {
+  display: block; padding: 0; margin: 0 0 8px; background: none; border-radius: 0;
+  font-family: var(--sans); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-ink);
+}
+
+/* ---------- Premium cards ---------- */
+.article-card, .dish-card, .index-card, .managed-card, .book-card {
+  background: #fff; border: 1px solid var(--hairline); border-radius: 22px;
+  box-shadow: 0 1px 1px rgba(40, 32, 12, 0.03), 0 10px 28px -14px rgba(40, 32, 12, 0.18);
+  transition: transform 260ms cubic-bezier(.2,.7,.2,1), box-shadow 260ms ease, border-color 260ms ease;
+}
+.article-card:hover, .dish-card:hover, .index-card:hover, a.managed-card:hover, .managed-card:has(a):hover, .book-card:hover {
+  background: #fff; transform: translateY(-5px); border-color: rgba(154, 120, 56, 0.35);
+  box-shadow: 0 2px 4px rgba(40, 32, 12, 0.04), 0 26px 50px -18px rgba(40, 32, 12, 0.28);
+}
+.article-card img, .dish-card img, .index-card img, .managed-card > img {
+  width: calc(100% - 20px); margin: 10px 10px 0; border-radius: 16px; aspect-ratio: 4 / 3; height: auto !important; object-fit: cover;
+}
+.article-card div, .dish-card div, .index-card div { padding: 18px 22px 24px; }
+.managed-card-copy { padding: 20px 24px 26px; }
+.article-card h3, .dish-card h3, .index-card h2, .managed-card h3 { margin-bottom: 10px; }
+.article-card p:not(.meta), .dish-card p:not(.meta), .managed-card p { color: #5f625c; font-size: 0.95rem; line-height: 1.65; }
+.managed-card .text-link, .article-card .text-link, .dish-card .text-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 700; color: var(--green); text-decoration: none; border-bottom: 1px solid rgba(13, 63, 50, 0.25); padding-bottom: 2px; }
+.pillar-band article { background: #fff; border: 1px solid var(--hairline); box-shadow: 0 10px 28px -16px rgba(40, 32, 12, 0.2); }
+.culture-list .article-card, .culture-list .article-card:hover { border: 0; box-shadow: none; background: transparent; }
+.culture-list .article-card img { width: 100%; margin: 0; aspect-ratio: 3 / 4; }
+
+/* ---------- Buttons: rounded corners like the cards ---------- */
+.button, button.button, .contact-link, .desktop-nav .nav-item > a[href^="/contact"], .hero-actions .button {
+  border-radius: var(--btn-radius) !important;
+}
+.button { min-height: 50px; padding: 13px 24px; font-weight: 700; letter-spacing: 0.005em; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 8px 18px -10px rgba(13, 63, 50, 0.45); }
+.button.secondary { box-shadow: none; }
+.nav-item > a { border-radius: 10px; }
+
+/* ---------- Footer: deep green to near-black gradient ---------- */
+.footer {
+  background: radial-gradient(120% 140% at 0% 0%, #1d5a45 0%, #123d30 38%, #0b2219 70%, #050c09 100%);
+  color: #efe9da;
+}
+.footer a { color: rgba(239, 233, 218, 0.82); }
+.footer a:hover { color: #e9cf96; }
+.footer-bottom { border-top: 1px solid rgba(239, 233, 218, 0.12); }
+
+@media (max-width: 700px) {
+  .article-card img, .dish-card img, .index-card img, .managed-card > img { aspect-ratio: 16 / 11; }
+}
+/* Section call-to-action buttons sit centered under the cards. */
+main section > .button, main section > div > .button.outline, .editorial-section > .button { display: flex; width: fit-content; margin-inline: auto; }
+@media (max-width: 700px) { .article-meta { flex-direction: column; gap: 2px; } .article-meta span + span::before { content: none; } }
