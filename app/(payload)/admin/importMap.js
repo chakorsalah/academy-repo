@@ -27,6 +27,7 @@ import { Brand as Brand_c0d9036bc0eb14d092410934ffd96e78 } from '../../../compon
 import { SiteLink as SiteLink_c0d9036bc0eb14d092410934ffd96e78 } from '../../../components/cms/Brand'
 import { Dashboard as Dashboard_3dc273a1b453d91a6bb8c8e568e70167 } from '../../../components/cms/Dashboard'
 import { LoginIntro as LoginIntro_c0d9036bc0eb14d092410934ffd96e78 } from '../../../components/cms/Brand'
+import { PasswordToggle as PasswordToggle_62872f1698379acee61e3eaabb7a6678 } from '../../../components/cms/PasswordToggle'
 import { AssistantView as AssistantView_1f2c2febd2886f5a158ba3e8b3fb88a8 } from '../../../components/cms/AssistantView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
@@ -62,6 +63,7 @@ export const importMap = {
   "/components/cms/Brand#SiteLink": SiteLink_c0d9036bc0eb14d092410934ffd96e78,
   "/components/cms/Dashboard#Dashboard": Dashboard_3dc273a1b453d91a6bb8c8e568e70167,
   "/components/cms/Brand#LoginIntro": LoginIntro_c0d9036bc0eb14d092410934ffd96e78,
+  "/components/cms/PasswordToggle#PasswordToggle": PasswordToggle_62872f1698379acee61e3eaabb7a6678,
   "/components/cms/AssistantView#AssistantView": AssistantView_1f2c2febd2886f5a158ba3e8b3fb88a8,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
