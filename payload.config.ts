@@ -17,9 +17,31 @@ const databaseURL = process.env.DATABASE_URL || 'file:./data/academie.db';
 const usePostgres = /^postgres(ql)?:\/\//.test(databaseURL);
 // Vercel's disk is wiped between requests: a SQLite file there would silently lose every edit.
 if (process.env.VERCEL && !usePostgres) throw new Error('On Vercel, DATABASE_URL must be a Postgres connection string');
+const serverURL = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3001').replace(/\/+$/, '');
+// Payload ignores the login cookie on saves sent from any address it does not know ("Vous n'êtes pas autorisé…").
+// Trust every address the site is really opened at: www and non-www, Vercel's own domains, 127.0.0.1 in dev, and SITE_ORIGINS.
+const trustedOrigins = (() => {
+  const origins = new Set<string>();
+  const add = (value?: string) => {
+    if (!value) return;
+    try {
+      const url = new URL(/^https?:\/\//.test(value) ? value : `https://${value}`);
+      const bare = url.hostname.replace(/^www\./, '');
+      const port = url.port ? `:${url.port}` : '';
+      for (const host of [bare, `www.${bare}`]) origins.add(`${url.protocol}//${host}${port}`);
+      if (bare === 'localhost') origins.add(`${url.protocol}//127.0.0.1${port}`);
+    } catch { /* ignore malformed values */ }
+  };
+  add(serverURL);
+  add(process.env.VERCEL_PROJECT_PRODUCTION_URL); add(process.env.VERCEL_BRANCH_URL); add(process.env.VERCEL_URL);
+  (process.env.SITE_ORIGINS || '').split(',').forEach((origin) => add(origin.trim()));
+  return [...origins];
+})();
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET,
-  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3001',
+  serverURL,
+  csrf: trustedOrigins,
+  cors: trustedOrigins,
   admin: {
     user: 'users', theme: 'light', meta: { titleSuffix: '· Académie — Espace éditorial' },
     importMap: { baseDir: path.resolve(process.cwd()) },
@@ -28,6 +50,7 @@ export default buildConfig({
       beforeDashboard: ['/components/cms/Dashboard#Dashboard'],
       beforeLogin: ['/components/cms/Brand#LoginIntro'],
       afterNavLinks: ['/components/cms/Brand#SiteLink'],
+      providers: ['/components/cms/PasswordToggle#PasswordToggle'],
       views: { assistant: { Component: '/components/cms/AssistantView#AssistantView', path: '/assistant' } },
     },
   },
