@@ -13,9 +13,9 @@ function Action({label,href,secondary=false}:{label?:string|null;href?:string|nu
 async function PageSection({section:s}:{section:Section}) {
  const image=mediaURL(s.image)||s.legacyImage;
  if(s.enabled===false)return null;
- if(s.kind==='split')return <section className="split-section"><div className="split-copy"><p className="kicker">{s.kicker}</p><h2>{s.title}</h2><Paragraphs text={s.text}/><Action label={s.buttonLabel} href={s.buttonHref}/></div>{image&&<img className="managed-split-image" src={image} alt={s.title||''}/>}</section>;
- if(s.kind==='text')return <section className="reading-layout"><p className="kicker">{s.kicker}</p>{s.title&&<h2 className="managed-heading">{s.title}</h2>}<div className="source-prose"><Paragraphs text={s.text}/></div><Action label={s.buttonLabel} href={s.buttonHref}/></section>;
- if(s.kind==='callout')return <section className="magazine-transition">{image&&<img src={image} alt=""/>}<div><p className="kicker">{s.kicker}</p><h2>{s.title}</h2><Paragraphs text={s.text}/></div><Action label={s.buttonLabel} href={s.buttonHref} secondary/></section>;
+ if(s.kind==='split')return <section className="split-section"><div className="split-copy">{s.kicker&&<p className="kicker">{s.kicker}</p>}<h2>{s.title}</h2><Paragraphs text={s.text}/><Action label={s.buttonLabel} href={s.buttonHref}/></div>{image&&<img className="managed-split-image" src={image} alt={s.title||''}/>}</section>;
+ if(s.kind==='text')return <section className="reading-layout">{s.kicker&&<p className="kicker">{s.kicker}</p>}{s.title&&<h2 className="managed-heading">{s.title}</h2>}<div className="source-prose"><Paragraphs text={s.text}/></div><Action label={s.buttonLabel} href={s.buttonHref}/></section>;
+ if(s.kind==='callout')return <section className="magazine-transition">{image&&<img src={image} alt=""/>}<div>{s.kicker&&<p className="kicker">{s.kicker}</p>}<h2>{s.title}</h2><Paragraphs text={s.text}/></div><Action label={s.buttonLabel} href={s.buttonHref} secondary/></section>;
  if(s.kind==='feed') {
   if(s.feed==='reports')return <><div className="managed-section-title"><SectionIntro title={s.title||'Rapports'} kicker={s.kicker||undefined} text={s.text||undefined}/></div><ReportCards reports={(await publishedReports()).slice(0,s.limit||6)}/></>;
   if(s.feed==='books')return <section className="editorial-section"><SectionIntro title={s.title||'Bibliothèque'} kicker={s.kicker||undefined} text={s.text||undefined}/><BookCards books={(await publishedBooks()).slice(0,s.limit||6)}/><Action label={s.buttonLabel} href={s.buttonHref}/></section>;

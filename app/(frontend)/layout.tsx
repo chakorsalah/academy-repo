@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Header, Footer } from "@/components/site-shell";
 import { site } from "@/lib/content";
 import { publishedSettings, mediaURL } from "@/lib/cms";
+import { Manrope } from "next/font/google";
 import "./globals.css";
+
+const text = Manrope({ subsets: ["latin"], variable: "--font-text", display: "swap" });
 
 const baseMetadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -57,7 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   };
 
   return (
-    <html lang="fr" className="h-full">
+    <html lang="fr" className={`h-full ${text.variable}`}>
       <body>
         <Header />
         {children}

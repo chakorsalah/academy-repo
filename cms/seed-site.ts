@@ -10,15 +10,15 @@ const partnerSection = () => section('partners','Nos partenaires',{items:partner
 export async function seedSite(payload: Payload) {
  const state=await payload.findGlobal({slug:'cms-state'});if(state.siteImported)return;
  const homeSections = [
-  section('text','Une institution pour préserver, promouvoir et transmettre la culture gastronomique marocaine.',{kicker:'Depuis 2022'}),
-  section('split','Fondation Académie Marocaine de la Gastronomie',{kicker:'Depuis 2022',text:"Fondée en 2022, l’Académie Marocaine de Gastronomie est une association à but non lucratif qui a pour mission de promouvoir la gastronomie marocaine, de préserver son patrimoine culinaire et de contribuer à son rayonnement international.\n\nComposée de personnalités passionnées par l’art culinaire marocain, l’Académie œuvre à la valorisation des produits du terroir, à la transmission des savoirs et à la reconnaissance de l’excellence gastronomique marocaine.",legacyImage:images.academy,buttonLabel:'En savoir plus',buttonHref:'/academie/presentation'}),
+  section('text','Une institution pour préserver, promouvoir et transmettre la culture gastronomique marocaine.'),
+  section('split','Fondation Académie Marocaine de la Gastronomie',{text:"Fondée en 2022, l’Académie Marocaine de Gastronomie est une association à but non lucratif qui a pour mission de promouvoir la gastronomie marocaine, de préserver son patrimoine culinaire et de contribuer à son rayonnement international.\n\nComposée de personnalités passionnées par l’art culinaire marocain, l’Académie œuvre à la valorisation des produits du terroir, à la transmission des savoirs et à la reconnaissance de l’excellence gastronomique marocaine.",legacyImage:images.academy,buttonLabel:'En savoir plus',buttonHref:'/academie/presentation'}),
   section('cards','Nos engagements',{items:pillars.map(p=>({title:p.title,text:p.text}))}),
-  section('feed','Gastronomie Marocaine',{kicker:'Magazine & patrimoine',feed:'articles',limit:6}),
+  section('feed','Gastronomie Marocaine',{feed:'articles',limit:6}),
   section('cards','Découvrez nos plats marocains',{kicker:'Plats marocains',items:dishItems(),buttonLabel:'Découvrir tous les plats',buttonHref:'/plats'}),
   section('cards','Nos activités',{kicker:'Académie',items:activityItems().slice(0,3)}),
   section('cards','Dernières nouvelles de l’Académie',{kicker:'Actualités',items:newsItems(),buttonLabel:'Toutes les actualités',buttonHref:'/actualites'}),
   section('callout','Magazine Marocain de la Gastronomie',{kicker:'Le Magazine',text:'Explorez des recettes, des traditions culinaires et bien plus encore.',legacyImage:images.magazineThree,buttonLabel:'Ouvrir le magazine',buttonHref:'/magazine'}),
-  section('gallery','Images, événements et patrimoine',{kicker:'Galerie',items:galleryItems()}), partnerSection(),section('contact','Contactez-nous'),
+  section('gallery','Images, événements et patrimoine',{items:galleryItems()}), partnerSection(),section('contact','Contactez-nous'),
  ];
  const candidates: {path:string;title:string;summary:string;image?:string;sections:unknown[];pageKind?:'home'|'interior';kicker?:string}[] = [
   {path:'/',title:'L’Art Culinaire Marocain',summary:'Fondation, patrimoine, recettes et magazine réunis dans une seule plateforme dédiée à la gastronomie marocaine.',image:images.hero,pageKind:'home',kicker:'Promouvoir l’Excellence',sections:homeSections},
