@@ -44,3 +44,12 @@ After changing collections or fields, create the migration for both databases:
 npm run cms:migration:create -- name
 DATABASE_URL="postgresql://…local test db…" npm run cms:migration:create -- name
 ```
+
+## Languages (French, English, Spanish)
+
+French is the original language at the root (`/academie`); English and Spanish live under `/en/…` and `/es/…` (see `proxy.ts`). Every text field in the CMS has a French, English and Spanish version — choose the language in the selector at the top right of the editor. Until a translation exists, visitors see the French text.
+
+- **Automatic translation** needs `OPENAI_API_KEY` in Vercel (Settings → Environment Variables, then redeploy). When a French text is published, its English and Spanish versions are translated in the background (`cms/translate.ts`).
+- A language you correct by hand in the editor is marked as manual and is **never** overwritten automatically.
+- **Translate everything at once**: on the admin dashboard, the "Traductions" panel shows what is missing and translates it (keep the page open while it runs).
+- The migration `20261204_105012_localization` moves the existing texts into the French version; nothing is lost. Vercel applies it automatically during the build (`payload migrate`).

@@ -3450,3 +3450,91 @@ h1, h2, h3, .brand strong { font-family: var(--sans); font-weight: 700; letter-s
 /* Section call-to-action buttons sit centered under the cards. */
 main section > .button, main section > div > .button.outline, .editorial-section > .button { display: flex; width: fit-content; margin-inline: auto; }
 @media (max-width: 700px) { .article-meta { flex-direction: column; gap: 2px; } .article-meta span + span::before { content: none; } }
+
+/* ── Nos engagements: icon value cards ─────────────────────────── */
+.value-cards .managed-card-grid { counter-reset: value; gap: 22px; }
+.value-cards .managed-card {
+  position: relative; counter-increment: value; padding: 34px 30px 30px; overflow: hidden;
+  background: linear-gradient(160deg, #ffffff 0%, var(--soft, #f4f6f1) 100%);
+  border: 1px solid rgba(13, 63, 50, 0.08);
+}
+.value-cards .managed-card::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 4px;
+  background: linear-gradient(90deg, var(--green), var(--gold));
+  transform: scaleX(0.25); transform-origin: left; transition: transform 420ms ease;
+}
+.value-cards .managed-card::after {
+  content: counter(value, decimal-leading-zero); position: absolute; top: 22px; right: 26px;
+  font: 700 2.6rem/1 var(--sans); letter-spacing: -0.04em; color: rgba(13, 63, 50, 0.07);
+}
+.value-cards .managed-card:hover { transform: translateY(-6px); box-shadow: var(--card-shadow-hover); }
+.value-cards .managed-card:hover::before { transform: scaleX(1); }
+.value-icon {
+  display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px;
+  color: #fff; font-size: 28px;
+  background: linear-gradient(140deg, var(--green) 0%, #1f6b52 100%);
+  box-shadow: 0 10px 24px rgba(13, 63, 50, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  transition: transform 320ms ease, background 320ms ease;
+}
+.value-cards .managed-card:nth-child(3n + 2) .value-icon { background: linear-gradient(140deg, var(--gold) 0%, #d1a85a 100%); box-shadow: 0 10px 24px rgba(183, 138, 59, 0.3); }
+.value-cards .managed-card:nth-child(3n + 3) .value-icon { background: linear-gradient(140deg, var(--terracotta) 0%, #c56d4a 100%); box-shadow: 0 10px 24px rgba(164, 82, 52, 0.28); }
+.value-cards .managed-card:hover .value-icon { transform: rotate(-6deg) scale(1.06); }
+.value-cards .managed-card-copy { padding: 22px 0 0; }
+.value-cards .managed-card h3 { margin: 0 0 10px; }
+.value-cards .managed-card-copy p { margin: 0; color: var(--muted); line-height: 1.6; }
+
+/* ── Nos partenaires: endless logo marquee with soft faded edges ── */
+.partners-band > .partners-marquee {
+  display: block; position: relative; overflow: hidden; margin-top: 34px; padding: 6px 0;
+}
+.partners-marquee::before, .partners-marquee::after {
+  content: ""; position: absolute; top: 0; bottom: 0; z-index: 1; width: clamp(60px, 14%, 180px); pointer-events: none;
+}
+.partners-marquee::before { left: 0; background: linear-gradient(to right, #fffdf9 10%, rgba(255, 253, 249, 0)); }
+.partners-marquee::after { right: 0; background: linear-gradient(to left, #fffdf9 10%, rgba(255, 253, 249, 0)); }
+.partners-track {
+  display: flex; width: max-content;
+  animation: partners-scroll calc(var(--partner-count, 6) * 5s) linear infinite;
+}
+.partners-marquee:hover .partners-track { animation-play-state: paused; }
+.partners-set { display: flex; gap: 22px; padding-right: 22px; }
+.partner-logo { flex: 0 0 auto; display: block; width: 190px; }
+.partners-band .partner-logo img { display: block; width: 100%; height: 108px; transition: transform 260ms ease, box-shadow 260ms ease; }
+.partners-band .partner-logo:hover img { transform: translateY(-3px); box-shadow: var(--card-shadow-hover); }
+@keyframes partners-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (max-width: 650px) {
+  .partner-logo { width: 140px; }
+  .partners-band .partner-logo img { height: 84px; }
+  .partners-set { gap: 14px; padding-right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .partners-track { animation: none; width: auto; }
+  .partners-set { flex-wrap: wrap; justify-content: center; }
+  .partners-set[aria-hidden="true"] { display: none; }
+}
+
+/* ── Language switcher (FR / EN / ES with flags) ───────────────── */
+.site-header { grid-template-columns: minmax(210px, 1fr) auto auto auto; }
+.language-switcher { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--soft, #f4f6f1); box-shadow: inset 0 0 0 1px rgba(20, 48, 42, 0.08); }
+.language-switcher a {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; color: #4a514c; text-decoration: none;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.language-switcher a:hover { color: var(--green); background: rgba(255, 255, 255, 0.7); }
+.language-switcher a[aria-current="true"] { background: #fff; color: #14302a; box-shadow: 0 1px 2px rgba(23, 21, 18, 0.08), 0 4px 12px rgba(13, 63, 50, 0.1); }
+.language-switcher svg { width: 20px; height: 14px; border-radius: 3px; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
+.mobile-panel .mobile-languages { display: flex; width: fit-content; margin: 0 0 14px; }
+.mobile-panel .mobile-languages a { padding: 8px 14px; font-size: 0.85rem; }
+@media (max-width: 1180px) {
+  .site-header { grid-template-columns: minmax(200px, 1fr) auto auto; }
+}
+@media (max-width: 560px) {
+  .header-languages { display: none; }
+  .site-header { grid-template-columns: minmax(0, 1fr) auto; }
+}
+/* Contact pill also under /en/contact and /es/contact */
+.desktop-nav .nav-item > a[href^="/en/contact"], .desktop-nav .nav-item > a[href^="/es/contact"] { background: var(--green); color: #fff; padding: 10px 20px; }
+.desktop-nav .nav-item > a[href^="/en/contact"]:hover, .desktop-nav .nav-item > a[href^="/es/contact"]:hover { background: #14302a; color: #fff; }
+/* The burger-icon rules style every span inside .mobile-nav; undo that for the language labels. */
+.mobile-nav .language-switcher a span { display: inline; width: auto; height: auto; background: none !important; transform: none; }

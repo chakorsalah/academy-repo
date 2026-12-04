@@ -6,3 +6,6 @@ export const DELETE = REST_DELETE(config);
 export const PATCH = REST_PATCH(config);
 export const PUT = REST_PUT(config);
 export const OPTIONS = REST_OPTIONS(config);
+
+// Room for the automatic translation that runs after a French publish (see cms/translate.ts).
+export const maxDuration = 300;

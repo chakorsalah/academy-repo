@@ -1,7 +1,9 @@
 import path from 'node:path';
 import type { CollectionConfig, Field } from 'payload';
 import { authenticated, adminOnly, publishedOrAuthenticated } from './access';
-import { aiField, pageFields, seoFields } from './page-builder';
+import { aiField, pageFields, seoFields, translationOriginField } from './page-builder';
+import { markManualEdit, translateCollectionAfterPublish, type TranslatableCollection } from './translate';
+const translationHooks = (collection: TranslatableCollection) => ({ beforeChange: [markManualEdit], afterChange: [translateCollectionAfterPublish(collection)] });
 
 const slug: Field = {
   name: 'slug', label: 'Adresse de la page', type: 'text', required: true, unique: true,
@@ -11,11 +13,12 @@ const slug: Field = {
 };
 const editorialAccess = { read: publishedOrAuthenticated, create: authenticated, update: authenticated, delete: adminOnly };
 const commonFields: Field[] = [
-  { name: 'title', label: 'Titre', type: 'text', required: true },
-  { name: 'summary', label: 'Résumé', type: 'textarea', required: true, maxLength: 500, admin: { description: 'Une introduction courte, affichée dans les listes et les moteurs de recherche.' } },
+  { name: 'title', label: 'Titre', type: 'text', required: true, localized: true },
+  { name: 'summary', label: 'Résumé', type: 'textarea', required: true, localized: true, maxLength: 500, admin: { description: 'Une introduction courte, affichée dans les listes et les moteurs de recherche.' } },
   { name: 'cover', label: 'Image de couverture', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image/' } } },
   { name: 'legacyImage', type: 'text', admin: { hidden: true } },
-  { name: 'content', label: 'Contenu', type: 'richText', required: true },
+  { name: 'content', label: 'Contenu', type: 'richText', required: true, localized: true },
+  translationOriginField,
   slug,
   { name: 'publishedAt', label: 'Date de publication', type: 'date', defaultValue: () => new Date().toISOString(), admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly' } } },
 ];
@@ -50,10 +53,10 @@ export const Media: CollectionConfig = {
 export const Articles: CollectionConfig = {
   slug: 'articles', labels: { singular: 'Article', plural: 'Articles' },
   admin: { useAsTitle: 'title', group: 'Contenu', defaultColumns: ['title', 'category', '_status', 'updatedAt'],
-    preview: (doc) => `/preview/articles/${doc.id}`,
+    preview: (doc, { locale }) => `/preview/articles/${doc.id}?locale=${locale}`,
     description: 'Rédigez, enregistrez un brouillon, puis publiez votre article dans le Magazine.',
   },
-  access: editorialAccess, versions: { drafts: true, maxPerDoc: 30 },
+  access: editorialAccess, versions: { drafts: true, maxPerDoc: 30 }, hooks: translationHooks('articles'),
   fields: [aiField, ...commonFields, ...seoFields,
     { name: 'category', label: 'Rubrique', type: 'select', required: true, defaultValue: 'Gastronomie', admin: { position: 'sidebar' },
       options: ['Gastronomie', 'Histoire & authenticité', 'Anthropologie', 'Cuisine traditionnelle', 'Alimentation', 'Tourisme', 'Épices'] },
@@ -63,9 +66,9 @@ export const Articles: CollectionConfig = {
 };
 export const Reports: CollectionConfig = {
   slug: 'reports', labels: { singular: 'Rapport', plural: 'Rapports' },
-  admin: { useAsTitle: 'title', group: 'Contenu', defaultColumns: ['title', 'year', '_status', 'updatedAt'], preview: (doc) => `/preview/reports/${doc.id}`,
+  admin: { useAsTitle: 'title', group: 'Contenu', defaultColumns: ['title', 'year', '_status', 'updatedAt'], preview: (doc, { locale }) => `/preview/reports/${doc.id}?locale=${locale}`,
     description: 'Publiez un compte rendu, un bilan ou un rapport accompagné de son PDF.' },
-  access: editorialAccess, versions: { drafts: true, maxPerDoc: 30 },
+  access: editorialAccess, versions: { drafts: true, maxPerDoc: 30 }, hooks: translationHooks('reports'),
   fields: [aiField, ...commonFields, ...seoFields,
     { name: 'document', label: 'Document PDF (facultatif)', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { equals: 'application/pdf' } } },
     { name: 'year', label: 'Année', type: 'number', min: 1900, max: 2200, defaultValue: () => new Date().getFullYear(), admin: { position: 'sidebar' } },
@@ -75,11 +78,12 @@ export const Books: CollectionConfig = {
   slug: 'books', labels: { singular: 'Livre', plural: 'Bibliothèque' },
   admin: { useAsTitle: 'title', group: 'Contenu', defaultColumns: ['title', 'author', 'year', '_status', 'updatedAt'],
     description: 'Ajoutez un livre ou un document PDF à télécharger. Les livres publiés apparaissent sous /bibliotheque.' },
-  access: editorialAccess, versions: { drafts: true, maxPerDoc: 30 }, defaultSort: 'order',
+  access: editorialAccess, versions: { drafts: true, maxPerDoc: 30 }, hooks: translationHooks('books'), defaultSort: 'order',
   fields: [
-    { name: 'title', label: 'Titre', type: 'text', required: true },
+    { name: 'title', label: 'Titre', type: 'text', required: true, localized: true },
     { name: 'author', label: 'Auteur', type: 'text', defaultValue: 'Salah Chakor' },
-    { name: 'summary', label: 'Présentation courte', type: 'textarea', maxLength: 500 },
+    { name: 'summary', label: 'Présentation courte', type: 'textarea', maxLength: 500, localized: true },
+    translationOriginField,
     { name: 'cover', label: 'Couverture', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { contains: 'image/' } } },
     { name: 'legacyCover', type: 'text', admin: { hidden: true } },
     { name: 'file', label: 'Fichier PDF', type: 'upload', relationTo: 'media', filterOptions: { mimeType: { equals: 'application/pdf' } },
@@ -98,9 +102,9 @@ export const Books: CollectionConfig = {
 };
 export const ContentPages: CollectionConfig = {
   slug: 'pages', labels: { singular: 'Page', plural: 'Pages du site' },
-  admin: { useAsTitle: 'title', group: 'Contenu', defaultColumns: ['title', '_status', 'updatedAt'], preview: (doc) => `/preview/pages/${doc.id}`,
+  admin: { useAsTitle: 'title', group: 'Contenu', defaultColumns: ['title', '_status', 'updatedAt'], preview: (doc, { locale }) => `/preview/pages/${doc.id}?locale=${locale}`,
     description: 'Gérez toutes les pages : couverture, contenu, sections et référencement. Les adresses historiques sont conservées.' },
-  access: editorialAccess, versions: { drafts: true, maxPerDoc: 30 },
+  access: editorialAccess, versions: { drafts: true, maxPerDoc: 30 }, hooks: translationHooks('pages'),
   fields: [aiField, ...commonFields.map((field): Field => { if (field.type === 'richText' && field.name === 'content') return { ...field, required: false }; if (field.type === 'text' && field.name === 'slug') return { ...field, admin: { ...field.admin, condition: (_: unknown, data: Record<string, unknown>) => !data.originalPath } }; return field; }), ...pageFields, ...seoFields,
     { name: 'originalPath', label: 'Adresse publique conservée', type: 'text', admin: { readOnly: true, position: 'sidebar', condition: (_, data) => Boolean(data?.originalPath) }, access: { create: () => false, update: () => false } },
   ],

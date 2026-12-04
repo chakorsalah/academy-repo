@@ -1,5 +1,7 @@
 /* eslint-disable react/no-unescaped-entities, @next/next/no-img-element */
-import Link from "next/link";
+import Link from "./locale-link";
+import { getDictionary, getLocale, localizePath } from "@/lib/i18n";
+import { dictionaries } from "@/lib/dictionary";
 import { RichText } from "@payloadcms/richtext-lexical/react";
 import { publishedArticles } from "@/lib/cms";
 import {
@@ -29,12 +31,13 @@ function assetUrl(src: string) {
   return src.startsWith("http") ? src : `${site.url}${src}`;
 }
 
-function ArticleCard({ article, large = false }: { article: Article; large?: boolean }) {
+async function ArticleCard({ article, large = false }: { article: Article; large?: boolean }) {
+  const t = await getDictionary();
   return (
     <Link href={article.path} className={`article-card ${large ? "large" : ""}`}>
       <img src={article.hero} alt={article.title} loading="lazy" decoding="async" />
       <div>
-        <p className="meta">{article.magazineCategory}</p>
+        <p className="meta">{t.categories[article.magazineCategory || ""] || article.magazineCategory}</p>
         <h3>{article.title}</h3>
         <p>{article.summary}</p>
       </div>
@@ -468,7 +471,9 @@ export async function CategoryPage({ page }: { page: PageEntry }) {
 }
 
 export async function ArticlePageView({ article }: { article: Article }) {
-  const articles = await publishedArticles();
+  const [articles, locale] = await Promise.all([publishedArticles(), getLocale()]);
+  const t = dictionaries[locale];
+  const category = t.categories[article.magazineCategory || ""] || article.magazineCategory;
   const headings = getSource(article.sourceUrl)?.headings.map((heading) => heading.text) ?? [];
   const articleIndex = articles.findIndex((item) => item.path === article.path);
   const previous = articles[(articleIndex - 1 + articles.length) % articles.length];
@@ -479,20 +484,20 @@ export async function ArticlePageView({ article }: { article: Article }) {
       <section className="article-hero">
         <Breadcrumbs
           items={[
-            { label: "Gastronomie Marocaine", href: "/gastronomie-marocaine" },
+            { label: t.gastronomy, href: "/gastronomie-marocaine" },
             { label: article.title },
           ]}
         />
-        <p className="kicker">{article.magazineCategory}</p>
+        <p className="kicker">{category}</p>
         <h1>{article.title}</h1>
         <p>{article.summary}</p>
         <div className="article-meta">
           {article.author ? <span>{article.author}</span> : null}
-          <span>Magazine Marocain de la Gastronomie</span>
+          <span>{t.magazine}</span>
         </div>
         <figure>
           <img src={article.hero} alt={article.title} fetchPriority="high" decoding="async" />
-          <figcaption>{article.magazineCategory} · Magazine Marocain de la Gastronomie</figcaption>
+          <figcaption>{category} · {t.magazine}</figcaption>
         </figure>
       </section>
       <section className="article-body">
@@ -501,16 +506,16 @@ export async function ArticlePageView({ article }: { article: Article }) {
       </section>
       {previous && next && articles.length > 1 ? <section className="article-nav">
         <Link href={previous.path}>
-          <span>Article précédent</span>
+          <span>{t.previousArticle}</span>
           <strong>{previous.title}</strong>
         </Link>
         <Link href={next.path}>
-          <span>Article suivant</span>
+          <span>{t.nextArticle}</span>
           <strong>{next.title}</strong>
         </Link>
       </section> : null}
       <section className="related-section">
-        <SectionIntro kicker="À lire aussi" title="Articles associés" />
+        <SectionIntro kicker={t.alsoRead} title={t.relatedArticles} />
         <div className="culture-list">
           {related.map((item) => (
             <ArticleCard article={item} key={item.path} />
@@ -523,7 +528,8 @@ export async function ArticlePageView({ article }: { article: Article }) {
           "@type": "Article",
           headline: article.title,
           description: article.summary,
-          mainEntityOfPage: `${site.url}${article.path}/`,
+          mainEntityOfPage: `${site.url}${localizePath(article.path, locale)}/`,
+          inLanguage: locale,
           author: article.author ? { "@type": "Person", name: article.author } : undefined,
           publisher: {
             "@type": "Organization",
@@ -534,7 +540,7 @@ export async function ArticlePageView({ article }: { article: Article }) {
             },
           },
           image: assetUrl(article.hero),
-          articleSection: article.magazineCategory,
+          articleSection: category,
         }}
       />
     </main>

@@ -94,7 +94,7 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('fr' | 'en' | 'es') | ('fr' | 'en' | 'es')[];
   globals: {
     'site-settings': SiteSetting;
     'cms-state': CmsState;
@@ -103,7 +103,7 @@ export interface Config {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'cms-state': CmsStateSelect<false> | CmsStateSelect<true>;
   };
-  locale: null;
+  locale: 'fr' | 'en' | 'es';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -189,6 +189,7 @@ export interface Article {
     };
     [k: string]: unknown;
   };
+  translationOrigin?: string | null;
   /**
    * Exemple : patrimoine-marocain. Utilisez des lettres minuscules, chiffres et tirets.
    */
@@ -263,6 +264,7 @@ export interface Report {
     };
     [k: string]: unknown;
   };
+  translationOrigin?: string | null;
   /**
    * Exemple : patrimoine-marocain. Utilisez des lettres minuscules, chiffres et tirets.
    */
@@ -287,6 +289,7 @@ export interface Book {
   title: string;
   author?: string | null;
   summary?: string | null;
+  translationOrigin?: string | null;
   cover?: (number | null) | Media;
   legacyCover?: string | null;
   /**
@@ -337,6 +340,7 @@ export interface Page {
     };
     [k: string]: unknown;
   } | null;
+  translationOrigin?: string | null;
   /**
    * Exemple : patrimoine-marocain. Utilisez des lettres minuscules, chiffres et tirets.
    */
@@ -513,6 +517,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   cover?: T;
   legacyImage?: T;
   content?: T;
+  translationOrigin?: T;
   slug?: T;
   publishedAt?: T;
   seoTitle?: T;
@@ -534,6 +539,7 @@ export interface ReportsSelect<T extends boolean = true> {
   cover?: T;
   legacyImage?: T;
   content?: T;
+  translationOrigin?: T;
   slug?: T;
   publishedAt?: T;
   seoTitle?: T;
@@ -552,6 +558,7 @@ export interface BooksSelect<T extends boolean = true> {
   title?: T;
   author?: T;
   summary?: T;
+  translationOrigin?: T;
   cover?: T;
   legacyCover?: T;
   file?: T;
@@ -573,6 +580,7 @@ export interface PagesSelect<T extends boolean = true> {
   cover?: T;
   legacyImage?: T;
   content?: T;
+  translationOrigin?: T;
   slug?: T;
   publishedAt?: T;
   pageKind?: T;
@@ -693,6 +701,7 @@ export interface SiteSetting {
   phone?: string | null;
   email?: string | null;
   hours?: string | null;
+  translationOrigin?: string | null;
   navigation?:
     | {
         label: string;
@@ -759,6 +768,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   phone?: T;
   email?: T;
   hours?: T;
+  translationOrigin?: T;
   navigation?:
     | T
     | {

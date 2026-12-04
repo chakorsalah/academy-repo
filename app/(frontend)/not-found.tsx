@@ -1,24 +1,23 @@
-import Link from "next/link";
+import Link from "@/components/locale-link";
+import { getDictionary } from "@/lib/i18n";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getDictionary();
   return (
     <main className="not-found-page">
       <section>
-        <p className="kicker">Page introuvable</p>
-        <h1>Cette page n&apos;existe plus ou a changé d&apos;adresse.</h1>
-        <p>
-          Retrouvez les contenus de l&apos;Académie, les articles du Magazine et les plats marocains
-          depuis les rubriques principales.
-        </p>
+        <p className="kicker">{t.notFoundKicker}</p>
+        <h1>{t.notFoundTitle}</h1>
+        <p>{t.notFoundText}</p>
         <div>
           <Link href="/" className="button primary">
-            Accueil
+            {t.home}
           </Link>
           <Link href="/gastronomie-marocaine" className="button outline">
-            Gastronomie Marocaine
+            {t.gastronomy}
           </Link>
           <Link href="/academie" className="button outline">
-            L&apos;Académie
+            {t.academy}
           </Link>
         </div>
       </section>
