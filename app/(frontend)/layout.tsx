@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Header, Footer } from "@/components/site-shell";
 import { site } from "@/lib/content";
 import { publishedSettings, mediaURL } from "@/lib/cms";
+import { getLocale, ogLocales } from "@/lib/i18n";
 import { Manrope } from "next/font/google";
 import "./globals.css";
 
@@ -38,11 +39,12 @@ const baseMetadata: Metadata = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const settings = await publishedSettings();
-  return { ...baseMetadata, title: { default: settings.brandName, template: `%s · ${settings.brandName}` }, description: settings.tagline };
+  const [settings, locale] = await Promise.all([publishedSettings(), getLocale()]);
+  return { ...baseMetadata, title: { default: settings.brandName, template: `%s · ${settings.brandName}` }, description: settings.tagline,
+    openGraph: { ...baseMetadata.openGraph, locale: ogLocales[locale] } };
 }
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const settings = await publishedSettings();
+  const [settings, locale] = await Promise.all([publishedSettings(), getLocale()]);
   const logo = mediaURL(settings.logo) || '/assets/source/Moroccan-Culinary-Academy-Emblem.png';
   const organization = {
     "@context": "https://schema.org",
@@ -60,8 +62,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   };
 
   return (
-    <html lang="fr" className={`h-full ${text.variable}`}>
-      <body>
+    <html lang={locale} className={`h-full ${text.variable}`}>
+      {/* suppressHydrationWarning: browser extensions add attributes to <body> (e.g. id="dummybodyid") before React loads. */}
+      <body suppressHydrationWarning>
         <Header />
         {children}
         <Footer />

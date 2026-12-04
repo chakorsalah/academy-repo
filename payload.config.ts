@@ -47,7 +47,7 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(process.cwd()) },
     components: {
       graphics: { Logo: '/components/cms/Brand#Brand', Icon: '/components/cms/Brand#BrandIcon' },
-      beforeDashboard: ['/components/cms/Dashboard#Dashboard'],
+      beforeDashboard: ['/components/cms/Dashboard#Dashboard', '/components/cms/TranslatePanel#TranslatePanel'],
       beforeLogin: ['/components/cms/Brand#LoginIntro'],
       afterNavLinks: ['/components/cms/Brand#SiteLink'],
       providers: ['/components/cms/PasswordToggle#PasswordToggle'],
@@ -55,6 +55,8 @@ export default buildConfig({
     },
   },
   i18n: { supportedLanguages: { fr }, fallbackLanguage: 'fr' },
+  // Content languages. French is the original; English and Spanish fall back to French until translated.
+  localization: { locales: [{ label: 'Français', code: 'fr' }, { label: 'English', code: 'en' }, { label: 'Español', code: 'es' }], defaultLocale: 'fr', fallback: true },
   collections: [Users, Articles, Reports, Books, ContentPages, Media],
   globals: [SiteSettings, { slug: 'cms-state', admin: { hidden: true }, access: { read: () => false, update: () => false },
     fields: [{ name: 'imported', type: 'checkbox', defaultValue: false }, {name:'siteImported',type:'checkbox',defaultValue:false}, {name:'libraryImported',type:'checkbox',defaultValue:false}, {name:'extrasImported',type:'checkbox',defaultValue:false}, {name:'menuOrganized',type:'checkbox',defaultValue:false}] }],

@@ -26,6 +26,7 @@ import { BrandIcon as BrandIcon_c0d9036bc0eb14d092410934ffd96e78 } from '../../.
 import { Brand as Brand_c0d9036bc0eb14d092410934ffd96e78 } from '../../../components/cms/Brand'
 import { SiteLink as SiteLink_c0d9036bc0eb14d092410934ffd96e78 } from '../../../components/cms/Brand'
 import { Dashboard as Dashboard_3dc273a1b453d91a6bb8c8e568e70167 } from '../../../components/cms/Dashboard'
+import { TranslatePanel as TranslatePanel_eb3482912f18ba12a69e87c6f76f5075 } from '../../../components/cms/TranslatePanel'
 import { LoginIntro as LoginIntro_c0d9036bc0eb14d092410934ffd96e78 } from '../../../components/cms/Brand'
 import { PasswordToggle as PasswordToggle_62872f1698379acee61e3eaabb7a6678 } from '../../../components/cms/PasswordToggle'
 import { AssistantView as AssistantView_1f2c2febd2886f5a158ba3e8b3fb88a8 } from '../../../components/cms/AssistantView'
@@ -62,6 +63,7 @@ export const importMap = {
   "/components/cms/Brand#Brand": Brand_c0d9036bc0eb14d092410934ffd96e78,
   "/components/cms/Brand#SiteLink": SiteLink_c0d9036bc0eb14d092410934ffd96e78,
   "/components/cms/Dashboard#Dashboard": Dashboard_3dc273a1b453d91a6bb8c8e568e70167,
+  "/components/cms/TranslatePanel#TranslatePanel": TranslatePanel_eb3482912f18ba12a69e87c6f76f5075,
   "/components/cms/Brand#LoginIntro": LoginIntro_c0d9036bc0eb14d092410934ffd96e78,
   "/components/cms/PasswordToggle#PasswordToggle": PasswordToggle_62872f1698379acee61e3eaabb7a6678,
   "/components/cms/AssistantView#AssistantView": AssistantView_1f2c2febd2886f5a158ba3e8b3fb88a8,
