@@ -5,6 +5,7 @@ import * as migration_20261022_102403_source_gaps from './20261022_102403_source
 import * as migration_20261022_102951_menu from './20261022_102951_menu';
 import * as migration_20261022_213834_blob_prefix from './20261022_213834_blob_prefix';
 import * as migration_20261204_105731_localization from './20261204_105731_localization';
+import * as migration_20261204_150000_content_translations from './20261204_150000_content_translations';
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20261204_105731_localization.up,
     down: migration_20261204_105731_localization.down,
     name: '20261204_105731_localization'
+  },
+  {
+    up: migration_20261204_150000_content_translations.up,
+    down: migration_20261204_150000_content_translations.down,
+    name: '20261204_150000_content_translations',
   },
 ];
