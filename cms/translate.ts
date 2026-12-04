@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, GlobalAfterChangeHook, GlobalBeforeChangeHook, Payload } from 'payload';
+import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, GlobalAfterChangeHook, GlobalBeforeChangeHook, Payload, PayloadRequest } from 'payload';
 
 // Automatic translation of published French content into English and Spanish.
 // Each language keeps a hidden `translationOrigin`:
@@ -103,48 +103,69 @@ async function requestTranslation(texts: string[], locale: TargetLocale): Promis
   return translations;
 }
 
-async function load(payload: Payload, target: TranslationTarget, locale: string) {
-  const options = { locale: locale as 'fr', fallbackLocale: false as const, depth: 0, overrideAccess: true, draft: false };
+async function load(payload: Payload, target: TranslationTarget, locale: string, req?: PayloadRequest) {
+  const options = { locale: locale as 'fr', fallbackLocale: false as const, depth: 0, overrideAccess: true, draft: false, req };
   if ('global' in target) return await payload.findGlobal({ slug: target.global, ...options }) as unknown as Doc;
   return await payload.findByID({ collection: target.collection, id: target.id, ...options }) as unknown as Doc;
 }
 
 export type TranslationState = 'missing' | 'outdated' | 'auto' | 'manual';
 /** Where each language stands compared with the current French text. */
-export async function translationStatus(payload: Payload, target: TranslationTarget) {
-  const french = structuredClone(await load(payload, target, 'fr'));
+export async function translationStatus(payload: Payload, target: TranslationTarget, req?: PayloadRequest) {
+  const french = structuredClone(await load(payload, target, 'fr', req));
   const slots: Slot[] = [];
   collectSlots(french, specs['global' in target ? target.global : target.collection], slots);
   const hash = hashOf(slots.map(s => s.text));
   const states = {} as Record<TargetLocale, TranslationState>;
   for (const locale of targetLocales) {
-    const origin = (await load(payload, target, locale)).translationOrigin;
+    const origin = (await load(payload, target, locale, req)).translationOrigin;
     states[locale] = origin === 'manual' ? 'manual' : origin === `auto:${hash}` ? 'auto' : origin ? 'outdated' : 'missing';
   }
   return { french, states, title: String(french.title || french.brandName || '') };
 }
 
+/** Returns one translation per text, or null to keep the French text. */
+export type Translator = (texts: string[], locale: TargetLocale) => Promise<(string | null)[]>;
+
 /** Translates one published document into every language that is missing or out of date. Manual translations are kept. */
-export async function translateDocument(payload: Payload, target: TranslationTarget, { onlyLocales }: { onlyLocales?: TargetLocale[] } = {}) {
+export async function translateDocument(payload: Payload, target: TranslationTarget, { onlyLocales, translate = translateTexts, req }: { onlyLocales?: TargetLocale[]; translate?: Translator; req?: PayloadRequest } = {}) {
   const spec = specs['global' in target ? target.global : target.collection];
-  const { states } = await translationStatus(payload, target);
+  const { states } = await translationStatus(payload, target, req);
   const done: TargetLocale[] = [];
   for (const locale of onlyLocales || targetLocales) {
     if (states[locale] === 'manual' || states[locale] === 'auto') continue;
-    const copy = structuredClone(await load(payload, target, 'fr'));
+    const copy = structuredClone(await load(payload, target, 'fr', req));
     if ('_status' in copy && copy._status !== 'published') return done;
     const slots: Slot[] = [];
     collectSlots(copy, spec, slots);
     const source = slots.map(s => s.text);
-    const translated = await translateTexts(source, locale);
-    slots.forEach((slot, i) => slot.set(translated[i]));
+    const translated = await translate(source, locale);
+    if (source.length && translated.every(t => t === null)) continue; // nothing known for this document
+    slots.forEach((slot, i) => { const t = translated[i]; if (t !== null) slot.set(t); });
     const data = { ...pickData(copy, spec), translationOrigin: `auto:${hashOf(source)}` };
     const context = { autoTranslate: true };
-    if ('global' in target) await payload.updateGlobal({ slug: target.global, locale, data: { ...data, _status: 'published' } as never, depth: 0, context, overrideAccess: true });
-    else await payload.update({ collection: target.collection, id: target.id, locale, data: { ...data, _status: 'published' } as never, depth: 0, context, overrideAccess: true });
+    if ('global' in target) await payload.updateGlobal({ slug: target.global, locale, data: { ...data, _status: 'published' } as never, depth: 0, context, overrideAccess: true, req });
+    else await payload.update({ collection: target.collection, id: target.id, locale, data: { ...data, _status: 'published' } as never, depth: 0, context, overrideAccess: true, req });
     done.push(locale);
   }
   return done;
+}
+
+/** Applies the translations shipped in cms/translations/content.json (French text → English / Spanish) to every published document. */
+export async function importBundledTranslations(payload: Payload, req?: PayloadRequest) {
+  const { default: bundle } = await import('./translations/content.json') as unknown as { default: Record<TargetLocale, Record<string, string>> };
+  const translate: Translator = async (texts, locale) => texts.map(text => bundle[locale][text] ?? null);
+  const targets: TranslationTarget[] = [{ global: 'site-settings' }];
+  for (const collection of ['pages', 'articles', 'reports', 'books'] as const) {
+    const { docs } = await payload.find({ collection, where: { _status: { equals: 'published' } }, limit: 1000, depth: 0, locale: 'fr', overrideAccess: true, req, pagination: false });
+    for (const doc of docs) targets.push({ collection, id: Number(doc.id) });
+  }
+  let count = 0;
+  for (const target of targets) {
+    try { count += (await translateDocument(payload, target, { translate, req })).length; }
+    catch (error) { payload.logger.error({ err: error, msg: `Translation import failed for ${JSON.stringify(target)}` }); }
+  }
+  payload.logger.info(`Imported ${count} translations`);
 }
 
 // ── Hooks ────────────────────────────────────────────────────────────────
