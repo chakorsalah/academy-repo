@@ -1,6 +1,7 @@
 import type { Field, GlobalConfig } from 'payload';
 import { adminOnly, publishedOrAuthenticated } from './access';
 import { markManualEdit, translateSettingsAfterPublish } from './translate';
+import { revalidateAfterChange } from './revalidate';
 export const safeLink = (value: unknown) => !value || typeof value === 'string' && (/^\/(?!\/)/.test(value) || /^https:\/\//.test(value) || /^(mailto:|tel:)[^\s]+$/.test(value)) || 'Utilisez un chemin /page, une adresse https, mailto ou tel.';
 // Per language: 'manual' once someone edits that language by hand (never overwritten), otherwise 'auto:<hash of the French text it was translated from>'.
 export const translationOriginField: Field = { name: 'translationOrigin', type: 'text', localized: true, admin: { hidden: true } };
@@ -54,7 +55,7 @@ const navigation: Field[] = [
   {name:'items',label:'Sous-menu',type:'array',maxRows:30,fields:[{name:'label',label:'Libellé',type:'text',required:true,localized:true},{name:'href',label:'Destination',type:'text',required:true,validate:safeLink}]},
 ];
 export const SiteSettings: GlobalConfig = {
-  slug:'site-settings', label:'Réglages du site', access:{read:publishedOrAuthenticated,update:adminOnly}, versions:{drafts:true,max:30}, hooks:{beforeChange:[markManualEdit],afterChange:[translateSettingsAfterPublish]},
+  slug:'site-settings', label:'Réglages du site', access:{read:publishedOrAuthenticated,update:adminOnly}, versions:{drafts:true,max:30}, hooks:{beforeChange:[markManualEdit],afterChange:[translateSettingsAfterPublish,revalidateAfterChange]},
   admin:{group:'Site'},
   fields:[
     {name:'brandName',label:'Nom affiché',type:'text',required:true,localized:true},
