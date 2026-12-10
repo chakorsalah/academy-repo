@@ -24,6 +24,8 @@ export function textDocument(lines: string[]) {
 export async function seedContent(payload: Payload) {
   // A durable marker prevents deleted/unpublished content from being restored on restart.
   const marker = await payload.findGlobal({ slug: 'cms-state' });
+  // Runs on every server start: once every import step is done, one small read is enough (no more page scans).
+  if (marker.imported && marker.siteImported && marker.libraryImported && marker.extrasImported && marker.menuOrganized) return;
   if (marker.imported) { await seedSite(payload); await seedLibrary(payload); await seedExtras(payload); await seedMenu(payload); await seedSourceTexts(payload); return; }
   for (const article of articles) {
     const slug = article.path.split('/').pop()!;

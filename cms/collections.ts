@@ -3,7 +3,9 @@ import type { CollectionConfig, Field } from 'payload';
 import { authenticated, adminOnly, publishedOrAuthenticated } from './access';
 import { aiField, pageFields, seoFields, translationOriginField } from './page-builder';
 import { markManualEdit, translateCollectionAfterPublish, type TranslatableCollection } from './translate';
-const translationHooks = (collection: TranslatableCollection) => ({ beforeChange: [markManualEdit], afterChange: [translateCollectionAfterPublish(collection)] });
+import { revalidateAfterChange, revalidateAfterDelete } from './revalidate';
+// Every public change also clears the cached site content (lib/cms.ts).
+const translationHooks = (collection: TranslatableCollection) => ({ beforeChange: [markManualEdit], afterChange: [translateCollectionAfterPublish(collection), revalidateAfterChange], afterDelete: [revalidateAfterDelete] });
 
 const slug: Field = {
   name: 'slug', label: 'Adresse de la page', type: 'text', required: true, unique: true,
@@ -47,6 +49,7 @@ export const Media: CollectionConfig = {
   slug: 'media', labels: { singular: 'Fichier', plural: 'Médiathèque' },
   admin: { group: 'Contenu', useAsTitle: 'alt', description: 'Images et documents publics du site. Ajoutez un texte alternatif pour les images.' },
   access: { read: () => true, create: authenticated, update: authenticated, delete: adminOnly },
+  hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
   upload: { staticDir: process.env.MEDIA_DIR || path.resolve(process.cwd(), 'media'), mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] },
   fields: [{ name: 'alt', label: 'Description / texte alternatif', type: 'text', required: true }],
 };
